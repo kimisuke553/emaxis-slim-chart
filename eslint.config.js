@@ -1,4 +1,5 @@
 import js from '@eslint/js'
+import eslintConfigPrettier from 'eslint-config-prettier/flat'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
@@ -19,4 +20,7 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  // 整形は Prettier に任せるので、Prettier とぶつかる ESLint のルールを切る。
+  // ほかの設定を上書きするために、いちばん最後に置く
+  eslintConfigPrettier,
 ])
