@@ -1,0 +1,26 @@
+/** ファンドコード。運用会社のサイトでファンドを指定する 6 桁の番号 */
+export type FundCode = '253266' | '253425'
+
+/** 画面で扱うファンドの定義 */
+export type Fund = {
+  code: FundCode
+  /** 正式な名前（要約カードや凡例の補足に使う） */
+  name: string
+  /** 短い名前（チェックボックスや凡例に使う） */
+  shortName: string
+  /** グラフの線の色。CSS 変数で指定する */
+  color: string
+  /** 線の破線パターン。色だけに頼らず見分けるために使う */
+  dash?: string
+}
+
+/** ある 1 日の基準価額 */
+export type NavPoint = {
+  /** 基準日。'2026-12-15' の形（ISO 8601） */
+  date: string
+  /** 基準価額（円） */
+  nav: number
+}
+
+/** ファンドコードごとの基準価額の履歴 */
+export type NavHistories = Record<FundCode, NavPoint[]>
