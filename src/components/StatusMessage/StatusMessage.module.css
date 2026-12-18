@@ -1,0 +1,36 @@
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 240px;
+  padding: 24px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.errorTitle {
+  font-weight: 600;
+  color: var(--critical);
+}
+
+.errorDetail {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.retryButton {
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--text-primary);
+  color: var(--surface);
+  font: inherit;
+  cursor: pointer;
+}

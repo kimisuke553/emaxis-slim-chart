@@ -21,4 +21,10 @@
 .main {
   display: grid;
   gap: 12px;
+  /* グリッドの子は、中身の幅より小さくなれない。0 を指定して、はみ出しを防ぐ */
+  min-width: 0;
+}
+
+.main > * {
+  min-width: 0;
 }

@@ -24,3 +24,12 @@ export type NavPoint = {
 
 /** ファンドコードごとの基準価額の履歴 */
 export type NavHistories = Record<FundCode, NavPoint[]>
+
+/** 1 本のファンドと、その基準価額の並び */
+export type FundSeries = {
+  fund: Fund
+  points: NavPoint[]
+}
+
+/** グラフの 1 行分。日付と、ファンドコードごとの値 */
+export type ChartRow = { date: string } & Partial<Record<FundCode, number>>
