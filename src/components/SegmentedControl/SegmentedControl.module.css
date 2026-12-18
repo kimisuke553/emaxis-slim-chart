@@ -1,0 +1,59 @@
+.group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.options {
+  display: inline-flex;
+  /* 幅がとても狭い画面では、選択肢を枠の中で折り返す */
+  flex-wrap: wrap;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--page);
+}
+
+.option {
+  display: flex;
+  cursor: pointer;
+}
+
+/* ラジオボタン本体は見えなくするが、キーボード操作と読み上げのために残す */
+.input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 外側の余白 3px と合わせて、押せる高さを 44px にする */
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+.input:checked + .label {
+  background: var(--text-primary);
+  color: var(--surface);
+}
+
+.input:focus-visible + .label {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

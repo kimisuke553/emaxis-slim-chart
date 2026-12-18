@@ -2,19 +2,27 @@ import { useMemo, useState } from 'react'
 import styles from './App.module.css'
 import { FundSelector } from './components/FundSelector/FundSelector'
 import { NavChart } from './components/NavChart/NavChart'
+import { SegmentedControl } from './components/SegmentedControl/SegmentedControl'
 import { SiteFooter } from './components/SiteFooter/SiteFooter'
 import { ErrorMessage } from './components/StatusMessage/ErrorMessage'
 import { LoadingMessage } from './components/StatusMessage/LoadingMessage'
 import { FUNDS } from './constants/funds'
 import { useNavHistories } from './hooks/useNavHistories'
-import type { FundCode } from './types/nav'
+import type { FundCode, Granularity } from './types/nav'
 import { buildChartRows } from './utils/buildChartRows'
+import { toMonthly } from './utils/toMonthly'
+
+const GRANULARITY_OPTIONS = [
+  { value: 'daily', label: '日別' },
+  { value: 'monthly', label: '月別' },
+] as const
 
 function App() {
   const { state, retry } = useNavHistories()
   const [selectedCodes, setSelectedCodes] = useState<FundCode[]>(
     FUNDS.map((fund) => fund.code),
   )
+  const [granularity, setGranularity] = useState<Granularity>('daily')
 
   const selectedFunds = useMemo(
     () => FUNDS.filter((fund) => selectedCodes.includes(fund.code)),
@@ -26,13 +34,14 @@ function App() {
   const rows = useMemo(() => {
     if (state.status !== 'success') return null
 
-    const seriesList = selectedFunds.map((fund) => ({
-      fund,
-      points: state.histories[fund.code],
-    }))
+    const seriesList = selectedFunds.map((fund) => {
+      const daily = state.histories[fund.code]
+      const points = granularity === 'monthly' ? toMonthly(daily) : daily
+      return { fund, points }
+    })
 
     return buildChartRows(seriesList)
-  }, [state, selectedFunds])
+  }, [state, selectedFunds, granularity])
 
   return (
     <div className={styles.page}>
@@ -49,6 +58,13 @@ function App() {
             funds={FUNDS}
             selectedCodes={selectedCodes}
             onChange={setSelectedCodes}
+          />
+          <SegmentedControl
+            legend="粒度"
+            name="granularity"
+            options={GRANULARITY_OPTIONS}
+            value={granularity}
+            onChange={setGranularity}
           />
         </section>
 

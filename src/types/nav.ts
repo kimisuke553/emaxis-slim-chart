@@ -33,3 +33,6 @@ export type FundSeries = {
 
 /** グラフの 1 行分。日付と、ファンドコードごとの値 */
 export type ChartRow = { date: string } & Partial<Record<FundCode, number>>
+
+/** 表示の粒度。日別か月別か */
+export type Granularity = 'daily' | 'monthly'
