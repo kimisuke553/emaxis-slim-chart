@@ -1,6 +1,12 @@
 import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts'
 import type { ChartRow, Fund } from '../../types/nav'
-import { formatDate, formatYearMonth, formatYen } from '../../utils/format'
+import {
+  formatDate,
+  formatMonthDay,
+  formatYearMonth,
+  formatYen,
+} from '../../utils/format'
+import { pickMonthTicks } from '../../utils/pickMonthTicks'
 import { SeriesSwatch } from '../SeriesSwatch/SeriesSwatch'
 import styles from './NavChart.module.css'
 
@@ -9,12 +15,22 @@ type Props = {
   funds: readonly Fund[]
 }
 
+/** 横軸の目盛りの数の上限 */
+const MAX_X_TICKS = 12
+
 const axisNumberFormatter = new Intl.NumberFormat('ja-JP', {
   maximumFractionDigits: 1,
 })
 
 /** 基準価額の折れ線グラフ */
 export function NavChart({ rows, funds }: Props) {
+  // 月の目盛りが 3 個以上取れるときは「年/月」、取れない短い期間では「月/日」で表示する
+  const monthTicks = pickMonthTicks(
+    rows.map((row) => row.date),
+    MAX_X_TICKS,
+  )
+  const usesMonthTicks = monthTicks.length >= 3
+
   return (
     <figure className={styles.figure}>
       <figcaption className={styles.caption}>
@@ -38,7 +54,8 @@ export function NavChart({ rows, funds }: Props) {
           <CartesianGrid vertical={false} stroke="var(--grid)" />
           <XAxis
             dataKey="date"
-            tickFormatter={formatYearMonth}
+            ticks={usesMonthTicks ? monthTicks : undefined}
+            tickFormatter={usesMonthTicks ? formatYearMonth : formatMonthDay}
             minTickGap={24}
             tickLine={false}
             axisLine={{ stroke: 'var(--axis)' }}
