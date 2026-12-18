@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -75,5 +75,46 @@ describe('App', () => {
 
     expect(await screen.findByRole('figure')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('ファンドのチェックを外すと、グラフの凡例からそのファンドが消える', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    const figure = await screen.findByRole('figure')
+
+    expect(within(figure).getByText('米国株式（S&P500）')).toBeInTheDocument()
+
+    await user.click(
+      screen.getByRole('checkbox', { name: '米国株式（S&P500）' }),
+    )
+
+    expect(
+      within(screen.getByRole('figure')).queryByText('米国株式（S&P500）'),
+    ).not.toBeInTheDocument()
+    expect(
+      within(screen.getByRole('figure')).getByText(
+        '全世界株式（オール・カントリー）',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('ファンドを 1 つも選んでいないときは、選ぶように促す', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByRole('figure')
+
+    await user.click(
+      screen.getByRole('checkbox', { name: '米国株式（S&P500）' }),
+    )
+    await user.click(
+      screen.getByRole('checkbox', {
+        name: '全世界株式（オール・カントリー）',
+      }),
+    )
+
+    expect(
+      screen.getByText('ファンドを 1 つ以上選んでください。'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('figure')).not.toBeInTheDocument()
   })
 })
