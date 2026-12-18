@@ -3,6 +3,7 @@ import styles from './SegmentedControl.module.css'
 type Option<T extends string> = {
   value: T
   label: string
+  disabled?: boolean
 }
 
 type Props<T extends string> = {
@@ -41,6 +42,7 @@ export function SegmentedControl<T extends string>({
               name={name}
               value={option.value}
               checked={option.value === value}
+              disabled={option.disabled}
               onChange={() => onChange(option.value)}
             />
             <span className={styles.label}>{option.label}</span>
