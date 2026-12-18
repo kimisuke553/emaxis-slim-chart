@@ -14,3 +14,8 @@ export function formatYearMonth(date: string): string {
 export function formatYen(value: number): string {
   return `${yenFormatter.format(value)}円`
 }
+
+/** '2026-12-15' → '12/15'。期間が短いときの、横軸の目盛りに使う */
+export function formatMonthDay(date: string): string {
+  return date.slice(5).replace('-', '/')
+}

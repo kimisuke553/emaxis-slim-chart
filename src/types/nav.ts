@@ -36,3 +36,6 @@ export type ChartRow = { date: string } & Partial<Record<FundCode, number>>
 
 /** 表示の粒度。日別か月別か */
 export type Granularity = 'daily' | 'monthly'
+
+/** 表示期間 */
+export type Period = '1m' | '6m' | '1y' | '3y' | 'max'

@@ -42,4 +42,26 @@ describe('SegmentedControl', () => {
 
     expect(handleChange).toHaveBeenCalledWith('monthly')
   })
+
+  it('disabled の選択肢は選べない', async () => {
+    const user = userEvent.setup()
+    const handleChange = vi.fn()
+    render(
+      <SegmentedControl
+        legend="粒度"
+        name="granularity"
+        options={[
+          { value: 'daily', label: '日別' },
+          { value: 'monthly', label: '月別', disabled: true },
+        ]}
+        value="daily"
+        onChange={handleChange}
+      />,
+    )
+
+    await user.click(screen.getByRole('radio', { name: '月別' }))
+
+    expect(screen.getByRole('radio', { name: '月別' })).toBeDisabled()
+    expect(handleChange).not.toHaveBeenCalled()
+  })
 })

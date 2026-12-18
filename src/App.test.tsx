@@ -117,4 +117,16 @@ describe('App', () => {
     ).toBeInTheDocument()
     expect(screen.queryByRole('figure')).not.toBeInTheDocument()
   })
+
+  it('月別にすると「1か月」は選べなくなり、選んでいた場合は「6か月」に切り替わる', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByRole('figure')
+    await user.click(screen.getByRole('radio', { name: '1か月' }))
+
+    await user.click(screen.getByRole('radio', { name: '月別' }))
+
+    expect(screen.getByRole('radio', { name: '1か月' })).toBeDisabled()
+    expect(screen.getByRole('radio', { name: '6か月' })).toBeChecked()
+  })
 })
