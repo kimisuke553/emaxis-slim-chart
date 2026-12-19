@@ -4,7 +4,7 @@
 
 React と TypeScript の学習のために作りました。データを表示するだけのアプリで、特定の金融商品の勧誘や、投資の助言を目的とするものではありません。
 
-- 公開 URL: `https://<プロジェクト名>.vercel.app/`
+- 公開 URL: `https://emaxis-slim-chart.vercel.app/`
 
 ## 機能
 
