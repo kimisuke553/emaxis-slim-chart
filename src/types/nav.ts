@@ -39,3 +39,17 @@ export type Granularity = 'daily' | 'monthly'
 
 /** 表示期間 */
 export type Period = '1m' | '6m' | '1y' | '3y' | 'max'
+
+/** 表示モード。開始日を 100 とした指数か、基準価額（円）か */
+export type DisplayMode = 'indexed' | 'nav'
+
+/** 要約カードに出す値 */
+export type FundSummary = {
+  fund: Fund
+  /** 期間の最初の点 */
+  start: NavPoint
+  /** 期間の最後の点（最新） */
+  latest: NavPoint
+  /** 期間の騰落率（%） */
+  changeRate: number
+}

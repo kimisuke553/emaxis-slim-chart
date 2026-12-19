@@ -19,3 +19,25 @@ export function formatYen(value: number): string {
 export function formatMonthDay(date: string): string {
   return date.slice(5).replace('-', '/')
 }
+
+const indexFormatter = new Intl.NumberFormat('ja-JP', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
+
+const percentFormatter = new Intl.NumberFormat('ja-JP', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  // 正の値にも「+」を付ける。0 には付けない
+  signDisplay: 'exceptZero',
+})
+
+/** 107.234 → '107.2' */
+export function formatIndex(value: number): string {
+  return indexFormatter.format(value)
+}
+
+/** 7.234 → '+7.23%'、-0.781 → '-0.78%' */
+export function formatPercent(value: number): string {
+  return `${percentFormatter.format(value)}%`
+}
