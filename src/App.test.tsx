@@ -129,4 +129,25 @@ describe('App', () => {
     expect(screen.getByRole('radio', { name: '1か月' })).toBeDisabled()
     expect(screen.getByRole('radio', { name: '6か月' })).toBeChecked()
   })
+
+  it('ファンドごとに、最新の基準価額を表示する', async () => {
+    render(<App />)
+
+    expect(await screen.findByText('41,752円')).toBeInTheDocument()
+    expect(screen.getByText('35,476円')).toBeInTheDocument()
+  })
+
+  it('期間を変えると、期間の騰落率が変わる', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await screen.findByRole('figure')
+
+    // 1 年: 40000 → 41752 で +4.38%
+    expect(screen.getByText('+4.38%')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('radio', { name: '1か月' }))
+
+    // 1 か月: 42000 → 41752 で -0.59%
+    expect(screen.getByText('-0.59%')).toBeInTheDocument()
+  })
 })
