@@ -81,3 +81,13 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+@media (min-width: 768px) {
+  .figure {
+    padding: 20px 16px 12px;
+  }
+
+  .chart {
+    height: 420px;
+  }
+}
