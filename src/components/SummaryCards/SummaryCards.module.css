@@ -53,3 +53,10 @@
 .note {
   color: var(--text-secondary);
 }
+
+/* 画面が広いときは、カードを横に並べる */
+@media (min-width: 768px) {
+  .list {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  }
+}
