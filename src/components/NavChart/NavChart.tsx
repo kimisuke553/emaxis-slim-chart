@@ -1,7 +1,16 @@
-import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts'
-import type { ChartRow, Fund } from '../../types/nav'
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ReferenceLine,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
+import type { ChartRow, DisplayMode, Fund } from '../../types/nav'
 import {
   formatDate,
+  formatIndex,
   formatMonthDay,
   formatYearMonth,
   formatYen,
@@ -13,6 +22,7 @@ import styles from './NavChart.module.css'
 type Props = {
   rows: ChartRow[]
   funds: readonly Fund[]
+  mode: DisplayMode
 }
 
 /** 横軸の目盛りの数の上限 */
@@ -22,8 +32,10 @@ const axisNumberFormatter = new Intl.NumberFormat('ja-JP', {
   maximumFractionDigits: 1,
 })
 
-/** 基準価額の折れ線グラフ */
-export function NavChart({ rows, funds }: Props) {
+/** 基準価額または指数の折れ線グラフ */
+export function NavChart({ rows, funds, mode }: Props) {
+  const formatValue = mode === 'indexed' ? formatIndex : formatYen
+
   // 月の目盛りが 3 個以上取れるときは「年/月」、取れない短い期間では「月/日」で表示する
   const monthTicks = pickMonthTicks(
     rows.map((row) => row.date),
@@ -42,7 +54,9 @@ export function NavChart({ rows, funds }: Props) {
             </li>
           ))}
         </ul>
-        <span className={styles.unit}>単位: 円</span>
+        <span className={styles.unit}>
+          {mode === 'indexed' ? '期間の最初の日 = 100' : '単位: 円'}
+        </span>
       </figcaption>
       <div className={styles.chart}>
         <LineChart
@@ -71,6 +85,7 @@ export function NavChart({ rows, funds }: Props) {
             axisLine={false}
             tick={{ fill: 'var(--text-secondary)', fontSize: 12 }}
           />
+          {mode === 'indexed' && <ReferenceLine y={100} stroke="var(--axis)" />}
           <Tooltip
             cursor={{ stroke: 'var(--axis)' }}
             // アニメーションを切り、マウスの動きにすぐ追従させる
@@ -94,7 +109,7 @@ export function NavChart({ rows, funds }: Props) {
                             {fund.shortName}
                           </span>
                           <span className={styles.tooltipValue}>
-                            {formatYen(value)}
+                            {formatValue(value)}
                           </span>
                         </li>
                       )

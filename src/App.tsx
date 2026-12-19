@@ -6,17 +6,31 @@ import { SegmentedControl } from './components/SegmentedControl/SegmentedControl
 import { SiteFooter } from './components/SiteFooter/SiteFooter'
 import { ErrorMessage } from './components/StatusMessage/ErrorMessage'
 import { LoadingMessage } from './components/StatusMessage/LoadingMessage'
+import { SummaryCards } from './components/SummaryCards/SummaryCards'
 import { FUNDS } from './constants/funds'
 import { useNavHistories } from './hooks/useNavHistories'
-import type { FundCode, Granularity, Period } from './types/nav'
+import type {
+  DisplayMode,
+  FundCode,
+  FundSummary,
+  Granularity,
+  Period,
+} from './types/nav'
+import { alignStart } from './utils/alignStart'
 import { buildChartRows } from './utils/buildChartRows'
 import { filterByPeriod } from './utils/filterByPeriod'
+import { summarize } from './utils/summarize'
 import { thinOut } from './utils/thinOut'
 import { toMonthly } from './utils/toMonthly'
 
 const GRANULARITY_OPTIONS = [
   { value: 'daily', label: '日別' },
   { value: 'monthly', label: '月別' },
+] as const
+
+const DISPLAY_MODE_OPTIONS = [
+  { value: 'indexed', label: '指数' },
+  { value: 'nav', label: '基準価額' },
 ] as const
 
 const PERIOD_OPTIONS = [
@@ -37,6 +51,7 @@ function App() {
   )
   const [granularity, setGranularity] = useState<Granularity>('daily')
   const [period, setPeriod] = useState<Period>('1y')
+  const [displayMode, setDisplayMode] = useState<DisplayMode>('indexed')
 
   const selectedFunds = useMemo(
     () => FUNDS.filter((fund) => selectedCodes.includes(fund.code)),
@@ -48,18 +63,26 @@ function App() {
   const view = useMemo(() => {
     if (state.status !== 'success') return null
 
-    // 粒度 → 期間、の順に変換する
-    const seriesList = selectedFunds.map((fund) => {
-      const daily = state.histories[fund.code]
-      const points = granularity === 'monthly' ? toMonthly(daily) : daily
-      return { fund, points: filterByPeriod(points, period) }
-    })
+    // 粒度 → 期間 → 開始日をそろえる、の順に変換する
+    const seriesList = alignStart(
+      selectedFunds.map((fund) => {
+        const daily = state.histories[fund.code]
+        const points = granularity === 'monthly' ? toMonthly(daily) : daily
+        return { fund, points: filterByPeriod(points, period) }
+      }),
+    )
 
-    const allRows = buildChartRows(seriesList)
+    const allRows = buildChartRows(seriesList, displayMode)
     const rows = thinOut(allRows, MAX_CHART_POINTS)
 
-    return { rows, isThinned: rows.length < allRows.length }
-  }, [state, selectedFunds, granularity, period])
+    return {
+      rows,
+      isThinned: rows.length < allRows.length,
+      summaries: seriesList
+        .map(summarize)
+        .filter((summary): summary is FundSummary => summary !== null),
+    }
+  }, [state, selectedFunds, granularity, period, displayMode])
 
   const handleGranularityChange = (next: Granularity) => {
     setGranularity(next)
@@ -98,6 +121,13 @@ function App() {
             onChange={handleGranularityChange}
           />
           <SegmentedControl
+            legend="表示"
+            name="displayMode"
+            options={DISPLAY_MODE_OPTIONS}
+            value={displayMode}
+            onChange={setDisplayMode}
+          />
+          <SegmentedControl
             legend="期間"
             name="period"
             options={periodOptions}
@@ -118,7 +148,12 @@ function App() {
 
         {view !== null && selectedFunds.length > 0 && (
           <>
-            <NavChart rows={view.rows} funds={selectedFunds} />
+            <SummaryCards summaries={view.summaries} />
+            <NavChart
+              rows={view.rows}
+              funds={selectedFunds}
+              mode={displayMode}
+            />
             {view.isThinned && (
               <p className={styles.note}>
                 点の数が多いため、等間隔に間引いて表示しています。
